@@ -107,7 +107,7 @@ Only the steps that need the client secret come here. Parameters as JSON:
 Token and revoke answers are MusicBrainz's own. Any other `/musicbrainz/`
 path is 404.
 
-## Spotify and Tidal: public playlists
+## Spotify and Tidal: public playlists and Tidal's catalog
 
 Read with the application's client-credentials token, which never leaves the
 worker.
@@ -116,6 +116,9 @@ worker.
   (`offset`, `limit`, `market`, `fields` pass through).
 - `GET /tidal/playlist/<uuid>` and `/tidal/playlist/<uuid>/items`
   (`countryCode`, `include`, `page[cursor]`, `locale` pass through).
+- `GET /tidal/tracks?filter[id]=<id,...>` (1 to 20 numeric ids),
+  `/tidal/track/<id>` and `/tidal/album/<id>`, with the same parameters, so
+  a playlist's tracks and a shared link can be named.
 
 ## PodcastIndex
 

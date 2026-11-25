@@ -39,7 +39,7 @@ export interface Env {
 
 const SERVICE = 'Chilpa API Proxy';
 const VERSION = '1.5.0';
-const ENDPOINTS = ['/lastfm/*', '/discogs/*', '/discogs/oauth/*', '/musicbrainz/oauth/*', '/spotify/playlist/*', '/tidal/playlist/*', '/podcastindex/*'];
+const ENDPOINTS = ['/lastfm/*', '/discogs/*', '/discogs/oauth/*', '/musicbrainz/oauth/*', '/spotify/playlist/*', '/tidal/playlist/*', '/tidal/tracks', '/tidal/track/*', '/tidal/album/*', '/podcastindex/*'];
 
 /**
  * Chilpa sends `User-Agent: Chilpa`. Any program can send that header, so it

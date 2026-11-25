@@ -27,7 +27,7 @@ call() {
         STATUS=$(curl -s -o "$BODY" -w '%{http_code}' -A "$1" -X "$2" \
             -H 'Content-Type: application/json' --data "$4" "$BASE$3")
     else
-        STATUS=$(curl -s -o "$BODY" -w '%{http_code}' -A "$1" -X "$2" "$BASE$3")
+        STATUS=$(curl -sg -o "$BODY" -w '%{http_code}' -A "$1" -X "$2" "$BASE$3")
     fi
 }
 
@@ -204,6 +204,12 @@ fi
 call "$UA" GET /tidal/playlist/not-a-uuid
 expect 'tidal: a playlist id is a uuid' 404
 
+call "$UA" GET /tidal/track/not-a-number
+expect 'tidal: a track id is a number' 404
+
+call "$UA" GET '/tidal/tracks?filter[id]=1,x'
+expect 'tidal: a batch takes numeric ids only' 404
+
 # A playlist that does not exist: the service's own 404 means it accepted the
 # application's token; bad credentials are a 502 from the worker.
 if unconfigured spotify; then
@@ -220,6 +226,11 @@ if unconfigured tidal; then
 else
     call "$UA" GET '/tidal/playlist/00000000-0000-0000-0000-000000000000?countryCode=US'
     expect 'tidal signed: the application is accepted' 404
+    # Tidal's own refusal of id 0 means the token was taken.
+    call "$UA" GET '/tidal/album/0?countryCode=US'
+    expect 'tidal signed: an album is read' 400 'INVALID_RESOURCE_ID'
+    call "$UA" GET '/tidal/tracks?filter[id]=0&countryCode=US'
+    expect 'tidal signed: a batch of tracks is read' 400 'INVALID_RESOURCE_ID'
 fi
 
 echo
