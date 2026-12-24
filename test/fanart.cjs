@@ -23,7 +23,7 @@ test('only the pictures of the kind asked for come back, the most liked first, f
 });
 
 test('nothing but an artist id is asked for', async () => {
-  for (const route of ['', 'music', 'music/latest', `movies/${ID}`, `music/${ID}/x`, `music/${ID.toUpperCase()}`, 'music/..%2Fmovies']) {
+  for (const route of ['', 'music', 'music/latest', `movies/${ID}`, `music/${ID}/x`, `music/${ID.toUpperCase()}`, 'label', `label/${ID}/x`, `labels/${ID}`, 'music/..%2Fmovies']) {
     const [reply, asked] = await withReply(new Response('{}'), () => ask(route));
     assert.equal(reply.status, 404, route);
     assert.equal(asked.length, 0);
@@ -48,4 +48,13 @@ test('an unknown artist has none, and a refusal or a dead line never shows the k
     assert.equal(reply.status, 502);
     assert.ok(!(await reply.text()).includes('project-key'));
   }
+});
+
+test('the logos of a label come from its own list, each with its colour', async () => {
+  const sent = { name: 'Label', musiclabel: [{ id: '1', url: 'https://assets.fanart.tv/white.png', colour: 'white', likes: '1' }, { id: '2', url: 'http://assets.fanart.tv/ink.png', colour: 'colour', likes: '4' }, { id: '3', url: 'https://evil.example/x.png' }] };
+  const [reply, asked] = await withReply(new Response(JSON.stringify(sent)), () => ask(`label/${ID}`));
+  assert.equal(new URL(asked[0]).pathname, `/v3.2/music/labels/${ID}`);
+  assert.deepEqual(await reply.json(), { logos: [{ id: '2', url: 'https://assets.fanart.tv/ink.png', likes: 4, colour: 'colour' }, { id: '1', url: 'https://assets.fanart.tv/white.png', likes: 1, colour: 'white' }] });
+  const [none] = await withReply(new Response('{}', { status: 404 }), () => ask(`label/${ID}`));
+  assert.deepEqual(await none.json(), { logos: [] });
 });

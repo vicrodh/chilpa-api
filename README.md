@@ -128,6 +128,8 @@ worker.
   worker adds the project key (`FANARTTV_PROJECT_API_KEY`) and keeps the
   answer at the edge: 7 days, or 1 when there are none. The pictures are read
   from fanart.tv, not through here.
+- `GET /fanart/label/<MusicBrainz label id>`: the logos of a record label, as
+  `{"logos": [{"id", "url", "likes", "colour"}]}`, kept the same way.
 
 ## PodcastIndex
 
