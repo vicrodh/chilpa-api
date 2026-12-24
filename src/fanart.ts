@@ -1,9 +1,10 @@
 /**
- * fanart.tv: the wide pictures of an artist, by MusicBrainz id.
+ * fanart.tv: the wide pictures and the portraits of an artist, by
+ * MusicBrainz id.
  *
  * Every call carries the application's project key, which cannot ship inside
  * a program anyone can read. Chilpa asks `/fanart/music/<id>` and gets back
- * only the list of backgrounds; the pictures themselves are read from
+ * only the lists of backgrounds and portraits; the pictures themselves are read from
  * fanart.tv's own addresses.
  *
  * An answer is kept at the edge, so an artist many people open costs one
@@ -23,9 +24,9 @@ const DAY_S = 86_400;
 
 interface Picture { id: string; url: string; likes: number }
 
-/** The artist's backgrounds, the most liked first; only fanart.tv's own https addresses. */
-export function backgrounds(answer: unknown): Picture[] {
-  const listed = answer && typeof answer === 'object' ? (answer as { artistbackground?: unknown }).artistbackground : undefined;
+/** The artist's pictures of one kind, the most liked first; only fanart.tv's own https addresses. */
+export function pictures(answer: unknown, kind: 'artistbackground' | 'artistthumb'): Picture[] {
+  const listed = answer && typeof answer === 'object' ? (answer as Record<string, unknown>)[kind] : undefined;
   if (!Array.isArray(listed)) return [];
   const found: Picture[] = [];
   for (const entry of listed) {
@@ -57,8 +58,8 @@ async function bounded(reply: Response): Promise<string | null> {
   }
 }
 
-function answer(pictures: Picture[]): Response {
-  return json({ backgrounds: pictures }, 200, { 'Cache-Control': `public, max-age=${pictures.length ? 7 * DAY_S : DAY_S}` });
+function answer(backgrounds: Picture[], portraits: Picture[]): Response {
+  return json({ backgrounds, portraits }, 200, { 'Cache-Control': `public, max-age=${backgrounds.length || portraits.length ? 7 * DAY_S : DAY_S}` });
 }
 
 export async function handleFanart(request: Request, env: Env, path: string): Promise<Response> {
@@ -75,7 +76,8 @@ export async function handleFanart(request: Request, env: Env, path: string): Pr
   }
 
   const store = typeof caches === 'undefined' ? undefined : caches.default;
-  const kept = new Request(`https://api.chilpa.app/fanart/music/${id}`);
+  // The number goes up when the answer gains a list: one kept before lacks it.
+  const kept = new Request(`https://api.chilpa.app/fanart/music/${id}?answer=2`);
   const known = await store?.match(kept);
   if (known) return new Response(known.body, known);
 
@@ -92,14 +94,13 @@ export async function handleFanart(request: Request, env: Env, path: string): Pr
     console.error('fanart.tv unreachable');
     return json({ error: 'fanart.tv did not answer' }, 502);
   }
-  let found: Picture[] = [];
+  let told = answer([], []);
   if (status === 200 && text !== null) {
-    try { found = backgrounds(JSON.parse(text)); } catch { return json({ error: 'fanart.tv sent something unreadable' }, 502); }
+    try { const sent: unknown = JSON.parse(text); told = answer(pictures(sent, 'artistbackground'), pictures(sent, 'artistthumb')); } catch { return json({ error: 'fanart.tv sent something unreadable' }, 502); }
   } else if (status !== 404) {
     console.error('fanart.tv answered', status);
     return json({ error: 'fanart.tv refused the request' }, status === 429 ? 429 : 502);
   }
-  const told = answer(found);
   await store?.put(kept, told.clone());
   return told;
 }

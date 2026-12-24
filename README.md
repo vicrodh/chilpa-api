@@ -122,8 +122,9 @@ worker.
 
 ## fanart.tv
 
-- `GET /fanart/music/<MusicBrainz artist id>`: the artist's wide pictures, as
-  `{"backgrounds": [{"id", "url", "likes"}]}`, the most liked first. The
+- `GET /fanart/music/<MusicBrainz artist id>`: the artist's wide pictures and
+  portraits, as `{"backgrounds": [{"id", "url", "likes"}], "portraits": [...]}`,
+  the most liked first. The
   worker adds the project key (`FANARTTV_PROJECT_API_KEY`) and keeps the
   answer at the edge: 7 days, or 1 when there are none. The pictures are read
   from fanart.tv, not through here.
