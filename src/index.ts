@@ -9,6 +9,7 @@
 
 import { handleDiscogs } from './discogs';
 import { discogsCallback } from './discogs-oauth';
+import { handleFanart } from './fanart';
 import { handleLastFm } from './lastfm';
 import { handleMusicBrainz } from './musicbrainz';
 import { handlePlaylists } from './playlists';
@@ -31,6 +32,7 @@ export interface Env {
   TIDAL_CLIENT_SECRET?: string;
   PODCASTINDEX_KEY?: string;
   PODCASTINDEX_SECRET?: string;
+  FANARTTV_PROJECT_API_KEY?: string;
   /** The keys builds sign with, `name:hex` pairs (src/signature.ts). */
   SERVICE_KEYS?: string;
   /** From this ISO date on, a request no key signed is refused; unset, it is answered. */
@@ -38,8 +40,8 @@ export interface Env {
 }
 
 const SERVICE = 'Chilpa API Proxy';
-const VERSION = '1.5.0';
-const ENDPOINTS = ['/lastfm/*', '/discogs/*', '/discogs/oauth/*', '/musicbrainz/oauth/*', '/spotify/playlist/*', '/tidal/playlist/*', '/tidal/tracks', '/tidal/track/*', '/tidal/album/*', '/podcastindex/*'];
+const VERSION = '1.6.0';
+const ENDPOINTS = ['/lastfm/*', '/discogs/*', '/discogs/oauth/*', '/musicbrainz/oauth/*', '/spotify/playlist/*', '/tidal/playlist/*', '/tidal/tracks', '/tidal/track/*', '/tidal/album/*', '/podcastindex/*', '/fanart/music/*'];
 
 /**
  * Chilpa sends `User-Agent: Chilpa`. Any program can send that header, so it
@@ -101,6 +103,8 @@ async function answer(request: Request, env: Env): Promise<Response> {
         return await handleMusicBrainz(request, env, route);
       case 'podcastindex':
         return await handlePodcastIndex(request, env, route);
+      case 'fanart':
+        return await handleFanart(request, env, route);
       case 'spotify':
       case 'tidal':
         return await handlePlaylists(request, env, provider, route);

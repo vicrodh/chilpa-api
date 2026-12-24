@@ -43,6 +43,7 @@ TIDAL_CLIENT_ID:token:optional
 TIDAL_CLIENT_SECRET:token:optional
 PODCASTINDEX_KEY:token:optional
 PODCASTINDEX_SECRET:printable:optional
+FANARTTV_PROJECT_API_KEY:token:optional
 '
 
 if [ ! -f "$FILE" ]; then

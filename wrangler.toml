@@ -22,6 +22,7 @@ preview_urls = false
 # - SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET
 # - TIDAL_CLIENT_ID, TIDAL_CLIENT_SECRET
 # - PODCASTINDEX_KEY, PODCASTINDEX_SECRET
+# - FANARTTV_PROJECT_API_KEY
 # - SERVICE_KEYS, the keys Chilpa's builds sign with (src/signature.ts), made
 #   from CHILPA_SERVICE_KEY_CI, _DEV and _FLATHUB
 # scripts/put-secrets.sh loads them from that file without printing them;
