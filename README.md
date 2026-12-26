@@ -41,6 +41,8 @@ your build to it; Cloudflare's free plan is enough for it. `api.chilpa.app`
 and `lyrics.chilpa.app` are for official Chilpa builds, and from a set date
 they refuse requests without a valid signature. Their addresses appear in
 Chilpa's source as `api.chilpa.app` and `lyrics.chilpa.app`; search for both.
+The lyrics service is
+[a separate repository](https://github.com/vicrodh/chilpa-lyrics-service#forks).
 
 ## Last.fm
 
